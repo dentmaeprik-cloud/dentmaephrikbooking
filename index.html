@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จองคิวทันตกรรม รพ.แม่พริก</title>
+<link rel="preload" href="fonts/FCMinimal-Regular.otf" as="font" type="font/otf" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  @font-face{font-family:'FC Minimal';src:url('fonts/FCMinimal-Regular.otf') format('opentype');font-weight:400;font-display:swap}
+  @font-face{font-family:'FC Minimal';src:url('fonts/FCMinimal-Bold.otf') format('opentype');font-weight:700;font-display:swap}
+  :root{
+    --brand:#5b2a9e; --brand-d:#3b1a86; --brand-50:#f7f2fc; --brand-100:#ead9f7;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f5f1fa; --card:#fff;
+    --ok:#16a34a; --ok-50:#dcfce7; --warn:#d97706; --warn-50:#fef3c7; --bad:#dc2626; --bad-50:#fee2e2;
+    --off:#94a3b8; --off-50:#f1f5f9; --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'FC Minimal',Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+  header{background:radial-gradient(90% 120% at 0% 0%,rgba(246,198,227,.95) 0%,rgba(246,198,227,0) 55%),radial-gradient(70% 90% at 100% 0%,rgba(190,98,200,.8) 0%,rgba(190,98,200,0) 60%),linear-gradient(165deg,#b679cc 0%,#7d47b0 38%,#4a2496 70%,#2a138a 100%);text-shadow:0 1px 3px rgba(42,19,138,.45);color:#fff;padding:22px 16px 56px}
+  header .in{max-width:560px;margin:0 auto;display:flex;gap:14px;align-items:center}
+  header svg{flex:none}
+  header h1{margin:0;font-size:22px;font-weight:700;line-height:1.25}
+  header p{margin:2px 0 0;opacity:.9;font-size:14px}
+  .tabs{display:flex;background:var(--card);border-radius:999px;padding:4px;margin:-36px 0 16px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+  .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:999px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--brand);color:#fff}
+  .card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:700;font-size:17px}
+  .step b{width:28px;height:28px;border-radius:50%;background:var(--brand-100);color:var(--brand-d);display:grid;place-items:center;font-size:14px;flex:none}
+  .info{background:var(--brand-50);border:1px solid var(--brand-100);border-radius:12px;padding:12px 14px;font-size:14px;color:#3b1a86}
+  .info ul{margin:4px 0 0;padding-left:20px}
+  /* calendar */
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .calhead strong{font-size:17px}
+  .nav{border:1px solid var(--line);background:#fff;width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+  .nav:disabled{opacity:.35;cursor:default}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{text-align:center;font-size:12px;color:var(--muted);padding:4px 0;font-weight:600}
+  .day{aspect-ratio:1/1.05;border-radius:10px;border:1px solid transparent;background:var(--off-50);color:var(--off);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:600;padding:0;font-family:inherit;position:relative}
+  .day small{font-size:10px;font-weight:500;line-height:1.1;margin-top:2px}
+  .day.avail{background:var(--ok-50);color:#14532d;cursor:pointer;border-color:#bbf7d0}
+  .day.low{background:var(--warn-50);color:#78350f;cursor:pointer;border-color:#fde68a}
+  .day.full{background:var(--bad-50);color:#991b1b}
+  .day.hol{background:#fff;color:var(--bad);border:1px dashed #fecaca}
+  .day.sel{outline:3px solid var(--brand);outline-offset:1px}
+  .day.today::after{content:'';position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--brand)}
+  .empty{background:none}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+  .hint{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+  /* sessions */
+  .sess{display:grid;gap:10px}
+  .sbtn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;font:inherit;cursor:pointer}
+  .sbtn .t{font-weight:700;font-size:17px}
+  .sbtn .s{color:var(--muted);font-size:14px}
+  .sbtn .q{font-weight:700;font-size:15px;padding:4px 10px;border-radius:999px;background:var(--ok-50);color:#166534;white-space:nowrap}
+  .sbtn.on{border-color:var(--brand);background:var(--brand-50)}
+  .sbtn:disabled{opacity:.55;cursor:not-allowed}
+  .sbtn:disabled .q{background:var(--bad-50);color:#991b1b}
+  /* form */
+  label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+  label span{color:var(--muted);font-weight:400}
+  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+  .rights{display:grid;gap:8px}
+  .rights label{display:flex;align-items:center;gap:10px;margin:0;font-weight:500;font-size:15px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .rights input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--brand)}
+  .rights label:has(input:checked){border-color:var(--brand);background:var(--brand-50)}
+  .svc{grid-template-columns:1fr 1fr}
+  .rights .num{width:24px;height:24px;border-radius:50%;background:var(--brand-100);color:var(--brand-d);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin-top:14px}
+  .check input{width:20px;height:20px;flex:none;margin-top:2px}
+  .btn{display:block;width:100%;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:17px;padding:14px;border-radius:12px;cursor:pointer;margin-top:16px}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+  .btn.danger{background:var(--bad)}
+  .err{background:var(--bad-50);color:#991b1b;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;display:none}
+  .summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .chip{background:var(--brand-50);color:var(--brand-d);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+  /* ticket */
+  .ticket{border:2px solid var(--brand);border-radius:18px;overflow:hidden;background:#fff}
+  .ticket .top{background:linear-gradient(165deg,#9a5cc2 0%,#5b2a9e 55%,#2a138a 100%);color:#fff;padding:14px 16px;text-align:center}
+  .ticket .top b{display:block;font-size:18px}
+  .ticket .ok{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--ok);font-weight:700;border-radius:999px;padding:3px 12px;margin-top:6px;font-size:14px}
+  .ticket .body{padding:16px;text-align:center}
+  .code{font-size:26px;font-weight:700;letter-spacing:1px;color:var(--brand-d);margin:4px 0}
+  #qr{display:flex;justify-content:center;margin:8px 0 4px}
+  #qr img,#qr canvas{width:170px;height:170px}
+  .rows{text-align:left;border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  .rows div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}
+  .rows div span:first-child{color:var(--muted);flex:none}
+  .rows div span:last-child{font-weight:600;text-align:right}
+  .big{font-size:18px!important;color:var(--brand-d)}
+  .stamp{display:inline-block;border:3px solid var(--bad);color:var(--bad);font-weight:700;font-size:22px;padding:2px 14px;border-radius:8px;transform:rotate(-6deg);margin:6px 0}
+  .note{font-size:13px;color:var(--muted);text-align:left;margin-top:12px;background:var(--off-50);border-radius:10px;padding:10px 12px}
+  #ticketImg{width:100%;border-radius:12px;margin-top:12px;display:none;border:1px solid var(--line)}
+  .hide{display:none!important}
+  .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:6px}
+  .loading{text-align:center;color:var(--muted);padding:24px 0}
+  @keyframes s{to{transform:rotate(360deg)}}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+  @media print{header,.tabs,.noprint,footer{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+<script src="config.js"></script>
+<script>if(!window.API_URL||/[?&]mock=1/.test(location.search)){document.write('<script src="mock.js"><\/script>')}</script>
+</head>
+<body>
+<header>
+  <div class="in">
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="rgba(255,255,255,.18)"/><path d="M17 12c-4 0-6.5 3.2-6.5 7.4 0 3.4 1.2 5.6 2 8.2.9 3 1.3 9.4 4 9.4 2.3 0 2.4-6.6 4.5-6.6h6c2.1 0 2.2 6.6 4.5 6.6 2.7 0 3.1-6.4 4-9.4.8-2.6 2-4.8 2-8.2 0-4.2-2.5-7.4-6.5-7.4-3 0-4.4 1.6-7 1.6S20 12 17 12z" fill="#fff"/></svg>
+    <div><h1>จองคิวทันตกรรมออนไลน์</h1><p id="clinicName">คลินิกทันตกรรม โรงพยาบาลแม่พริก</p></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs noprint" role="tablist">
+    <button class="on" id="tabBook" onclick="showTab('book')">จองคิว</button>
+    <button id="tabCheck" onclick="showTab('check')">ตรวจสอบ / ยกเลิกนัด</button>
+  </div>
+
+  <!-- ============ จองคิว ============ -->
+  <section id="viewBook">
+    <div class="card info" id="rules">กำลังโหลด…</div>
+
+    <div class="card">
+      <div class="step"><b>1</b>เลือกวันที่ต้องการ</div>
+      <div class="calhead">
+        <button class="nav" id="prev" onclick="moveMonth(-1)" aria-label="เดือนก่อน">‹</button>
+        <strong id="monthLabel"></strong>
+        <button class="nav" id="next" onclick="moveMonth(1)" aria-label="เดือนถัดไป">›</button>
+      </div>
+      <div class="grid" id="dows"></div>
+      <div class="grid" id="cal"><div class="loading" style="grid-column:1/-1">กำลังโหลดปฏิทิน…</div></div>
+      <div class="legend">
+        <span><i style="background:var(--ok-50);border:1px solid #bbf7d0"></i>ว่าง</span>
+        <span><i style="background:var(--warn-50);border:1px solid #fde68a"></i>เหลือน้อย</span>
+        <span><i style="background:var(--bad-50)"></i>เต็ม</span>
+        <span><i style="background:#fff;border:1px dashed #fecaca"></i>วันหยุดราชการ</span>
+        <span><i style="background:var(--off-50)"></i>ปิด / นอกช่วงจอง</span>
+      </div>
+      <div class="hint" id="dayHint"></div>
+    </div>
+
+    <div class="card hide" id="cardSession">
+      <div class="step"><b>2</b>เลือกช่วงเวลา</div>
+      <div class="summary"><span class="chip" id="selDateChip"></span></div>
+      <div class="sess" id="sessList"></div>
+    </div>
+
+    <div class="card hide" id="cardForm">
+      <div class="step"><b>3</b>กรอกข้อมูลผู้รับบริการ</div>
+      <div class="summary"><span class="chip" id="selDateChip2"></span><span class="chip" id="selSessChip"></span></div>
+      <form id="form" onsubmit="submitBooking(event)" autocomplete="on">
+        <label for="name">ชื่อ-นามสกุล</label>
+        <input id="name" name="name" required maxlength="80" placeholder="เช่น นายสมชาย ใจดี">
+        <label for="phone">เบอร์โทรศัพท์</label>
+        <input id="phone" name="phone" required inputmode="tel" maxlength="12" placeholder="08xxxxxxxx">
+        <label for="idno">เลขบัตรประชาชน หรือ HN <span>(ถ้ามี)</span></label>
+        <input id="idno" name="idno" inputmode="numeric" maxlength="20" placeholder="ช่วยให้เจ้าหน้าที่ค้นประวัติได้เร็วขึ้น">
+        <label id="rightLbl">สิทธิการรักษา</label>
+        <div class="rights" id="rights" role="radiogroup" aria-labelledby="rightLbl"></div>
+        <label id="serviceLbl">บริการที่ต้องการ</label>
+        <div class="rights svc" id="service" role="radiogroup" aria-labelledby="serviceLbl"></div>
+        <label for="note">อาการเบื้องต้น / หมายเหตุ <span>(ถ้ามี)</span></label>
+        <textarea id="note" name="note" rows="2" maxlength="200"></textarea>
+        <label class="check"><input type="checkbox" id="consent" required>
+          ข้าพเจ้ายินยอมให้โรงพยาบาลแม่พริกเก็บและใช้ข้อมูลข้างต้นเพื่อการนัดหมายรับบริการทันตกรรมเท่านั้น</label>
+        <button class="btn" id="btnSubmit" type="submit">ยืนยันการจองคิว</button>
+        <div class="err" id="formErr"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ ใบยืนยัน ============ -->
+  <section id="viewTicket" class="hide">
+    <div class="card">
+      <div class="ticket" id="ticket"></div>
+      <img id="ticketImg" alt="ใบยืนยันการจองคิว">
+      <div class="noprint">
+        <button class="btn" onclick="saveImage()">บันทึกใบยืนยันเป็นรูปภาพ</button>
+        <p class="hint" id="saveHint" style="text-align:center"></p>
+        <button class="btn ghost" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
+        <button class="btn ghost" onclick="resetAll()">กลับหน้าหลัก</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ตรวจสอบ / ยกเลิก ============ -->
+  <section id="viewCheck" class="hide">
+    <div class="card">
+      <div class="step"><b>?</b>ตรวจสอบการจองของฉัน</div>
+      <p class="hint" style="margin-top:0">กรอกรหัสจองที่ได้รับ และเบอร์โทรที่ใช้จอง เพื่อเรียกดูใบยืนยันอีกครั้ง หรือยกเลิกนัด</p>
+      <form onsubmit="checkBooking(event)">
+        <label for="cCode">รหัสจอง</label>
+        <input id="cCode" required placeholder="เช่น MP691215M1-AB2C" style="text-transform:uppercase">
+        <label for="cPhone">เบอร์โทรศัพท์</label>
+        <input id="cPhone" required inputmode="tel" placeholder="08xxxxxxxx">
+        <button class="btn" id="btnCheck" type="submit">ค้นหา</button>
+        <div class="err" id="checkErr"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>ติดต่อสอบถาม คลินิกทันตกรรม โรงพยาบาลแม่พริก</footer>
+</div>
+
+<script>
+const TH_MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_DAYS=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_DOW=['อา','จ','อ','พ','พฤ','ศ','ส'];
+let CFG=null, view=null, avail={}, sel={date:null,session:null}, lastTicket=null, checkPhone='';
+
+async function api(fn,...args){
+  if(window.MOCK) return window.MOCK[fn](...args);
+  let r;
+  try{
+    r=await fetch(window.API_URL,{method:'POST',credentials:'omit',redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
+  }catch(e){throw new Error('เชื่อมต่อระบบไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
+  let j; try{j=await r.json()}catch(e){throw new Error('ระบบตอบกลับผิดพลาด กรุณาลองใหม่อีกครั้ง')}
+  if(!j.ok) throw new Error(j.error||'เกิดข้อผิดพลาด');
+  return j.data;
+}
+const msg=e=>String((e&&e.message)||e).replace(/^(Exception|Error):\s*/,'');
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)};
+const thaiDate=s=>{const d=pd(s);return 'วัน'+TH_DAYS[d.getDay()]+'ที่ '+d.getDate()+' '+TH_MONTHS[d.getMonth()]+' '+(d.getFullYear()+543)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function init(){
+  $('dows').innerHTML=TH_DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  try{
+    CFG=await api('getPublicConfig');
+    $('clinicName').textContent=CFG.clinicName;
+    const s=CFG.sessions;
+    $('rules').innerHTML=`<b>เปิดให้จองคิว</b> วันจันทร์ – ศุกร์ (ยกเว้นวันหยุดราชการ)
+      <ul><li>${s.M.label} ${s.M.time} — รับ <b>${s.M.capacity} คิว</b></li>
+      <li>${s.A.label} ${s.A.time} — รับ <b>${s.A.capacity} คิว</b></li>
+      <li>จองได้ล่วงหน้า ${thaiShort(CFG.minDate)} ถึง ${thaiShort(CFG.maxDate)} · ใครจองก่อนได้ก่อน</li>
+      <li>1 เบอร์โทร จองได้ 1 นัดล่วงหน้า</li></ul>`;
+    $('rights').innerHTML=CFG.rights.map((x,i)=>`<label><input type="radio" name="right" value="${esc(x)}" ${i===0?'required':''}><span class="num">${i+1}</span>${esc(x)}</label>`).join('');
+    $('service').innerHTML=CFG.services.map((x,i)=>`<label><input type="radio" name="service" value="${esc(x)}" ${i===0?'required':''}>${esc(x)}</label>`).join('');
+    const m=pd(CFG.minDate); view={y:m.getFullYear(),m:m.getMonth()};
+    loadMonth();
+  }catch(e){$('rules').innerHTML='<span style="color:var(--bad)">โหลดข้อมูลไม่สำเร็จ: '+esc(msg(e))+'</span>'}
+}
+function thaiShort(s){const d=pd(s);return d.getDate()+' '+TH_MONTHS[d.getMonth()].slice(0,3)+'. '+String(d.getFullYear()+543).slice(2)}
+
+async function loadMonth(){
+  const first=new Date(view.y,view.m,1,12), last=new Date(view.y,view.m+1,0,12);
+  $('monthLabel').textContent=TH_MONTHS[view.m]+' '+(view.y+543);
+  const minM=pd(CFG.minDate), maxM=pd(CFG.maxDate);
+  $('prev').disabled=(view.y*12+view.m)<=(minM.getFullYear()*12+minM.getMonth());
+  $('next').disabled=(view.y*12+view.m)>=(maxM.getFullYear()*12+maxM.getMonth());
+  $('cal').innerHTML='<div class="loading" style="grid-column:1/-1">กำลังโหลด…</div>';
+  try{
+    const rows=await api('getAvailability',ymd(first),ymd(last));
+    rows.forEach(r=>avail[r.date]=r);
+    renderCal(first,last);
+  }catch(e){$('cal').innerHTML='<div class="err" style="display:block;grid-column:1/-1">'+esc(msg(e))+'</div>'}
+}
+function renderCal(first,last){
+  let h='';
+  for(let i=0;i<first.getDay();i++)h+='<div class="day empty"></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const ds=view.y+'-'+pad(view.m+1)+'-'+pad(d), r=avail[ds];
+    const total=r?r.left.M+r.left.A:0, cap=CFG.sessions.M.capacity+CFG.sessions.A.capacity;
+    let cls='day',sub='',click=false;
+    if(!r){} else if(!r.open && r.reason && !/^วัน(เสาร์|อาทิตย์)$/.test(r.reason)){cls+=' hol';sub='หยุด'}
+    else if(!r.open){} else if(!r.bookable){sub=''} else if(total===0){cls+=' full';sub='เต็ม'}
+    else {cls+= total<=Math.ceil(cap/3)?' low':' avail'; sub='ว่าง '+total; click=true}
+    if(ds===CFG.today)cls+=' today';
+    if(ds===sel.date)cls+=' sel';
+    h+=`<button type="button" class="${cls}" ${click?`onclick="pickDate('${ds}')"`:''} onmouseenter="hintDay('${ds}')" onfocus="hintDay('${ds}')" ${click?'':'tabindex="-1"'} title="${esc(r&&r.reason||'')}">${d}${sub?`<small>${sub}</small>`:''}</button>`;
+  }
+  $('cal').innerHTML=h;
+}
+function hintDay(ds){
+  const r=avail[ds]; if(!r)return;
+  let t=thaiDate(ds)+' — ';
+  if(!r.open)t+='ปิดให้บริการ ('+r.reason+')';
+  else if(!r.bookable)t+='อยู่นอกช่วงที่เปิดให้จอง';
+  else t+=`เช้า เหลือ ${r.left.M} คิว · บ่าย เหลือ ${r.left.A} คิว`;
+  $('dayHint').textContent=t;
+}
+function moveMonth(n){view.m+=n;if(view.m<0){view.m=11;view.y--}if(view.m>11){view.m=0;view.y++}loadMonth()}
+
+function pickDate(ds){
+  sel={date:ds,session:null};
+  const first=new Date(view.y,view.m,1,12), last=new Date(view.y,view.m+1,0,12); renderCal(first,last); hintDay(ds);
+  $('selDateChip').textContent=thaiDate(ds);
+  const r=avail[ds];
+  $('sessList').innerHTML=['M','A'].filter(k=>CFG.sessions[k]).map(k=>{
+    const s=CFG.sessions[k], left=r.left[k];
+    return `<button type="button" class="sbtn" id="s_${k}" ${left?'':'disabled'} onclick="pickSession('${k}')">
+      <span><span class="t">${s.label}</span><br><span class="s">${s.time}</span></span>
+      <span class="q">${left?`เหลือ ${left}/${s.capacity} คิว`:'เต็มแล้ว'}</span></button>`;
+  }).join('');
+  $('cardSession').classList.remove('hide'); $('cardForm').classList.add('hide');
+  $('cardSession').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function pickSession(k){
+  sel.session=k;
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.toggle('on',b.id==='s_'+k));
+  $('selDateChip2').textContent=thaiDate(sel.date);
+  $('selSessChip').textContent=CFG.sessions[k].label+' '+CFG.sessions[k].time;
+  $('cardForm').classList.remove('hide');
+  $('cardForm').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>$('name').focus(),400);
+}
+
+async function submitBooking(ev){
+  ev.preventDefault();
+  const b=$('btnSubmit'), err=$('formErr'); err.style.display='none';
+  b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังจองคิว…';
+  try{
+    const t=await api('createBooking',{date:sel.date,session:sel.session,name:$('name').value,phone:$('phone').value,
+      idno:$('idno').value,right:(document.querySelector('input[name=right]:checked')||{}).value||'',service:(document.querySelector('input[name=service]:checked')||{}).value||'',note:$('note').value,consent:$('consent').checked});
+    showTicket(t);
+  }catch(e){
+    err.textContent=msg(e); err.style.display='block';
+    // รีเฟรชจำนวนคิวคงเหลือ เผื่อมีคนจองตัดหน้า
+    loadMonth().then(()=>{ if(sel.date&&avail[sel.date]) pickDateKeep(); });
+  }finally{b.disabled=false;b.textContent='ยืนยันการจองคิว'}
+}
+function pickDateKeep(){const k=sel.session;pickDate(sel.date);if(k&&avail[sel.date].left[k])pickSession(k);else $('cardSession').scrollIntoView()}
+
+function showTicket(t,opts={}){
+  lastTicket=t;
+  const cancelled=t.status==='ยกเลิก';
+  $('ticket').innerHTML=`
+    <div class="top"><b>ใบยืนยันการจองคิว</b>${esc(t.clinicName)}<br>
+      ${cancelled?'':`<span class="ok">✓ ${esc(t.status==='จองแล้ว'?'จองคิวสำเร็จ':t.status)}</span>`}</div>
+    <div class="body">
+      ${cancelled?'<div class="stamp">ยกเลิกแล้ว</div>':''}
+      <div style="color:var(--muted);font-size:14px">รหัสจอง</div>
+      <div class="code">${esc(t.code)}</div>
+      <div id="qr"></div>
+      <div class="rows">
+        <div><span>วันที่นัด</span><span class="big">${esc(t.dateThai)}</span></div>
+        <div><span>ช่วงเวลา</span><span class="big">${esc(t.sessionLabel)} ${esc(t.sessionTime)}</span></div>
+        <div><span>ลำดับคิว</span><span class="big">คิวที่ ${esc(t.queue)} จาก ${esc(t.capacity)}</span></div>
+        <div><span>ชื่อผู้รับบริการ</span><span>${esc(t.name)}</span></div>
+        <div><span>เบอร์โทร</span><span>${esc(t.phoneMasked)}</span></div>
+        ${t.idnoMasked?`<div><span>เลขบัตร/HN</span><span>${esc(t.idnoMasked)}</span></div>`:''}
+        <div><span>สิทธิการรักษา</span><span>${esc(t.right||'-')}</span></div>
+        <div><span>บริการ</span><span>${esc(t.service||'-')}</span></div>
+        <div><span>จองเมื่อ</span><span>${esc(t.createdAt)}</span></div>
+      </div>
+      <div class="note">📌 กรุณานำใบยืนยันนี้ (รูปภาพหรือหน้าจอ) พร้อม<b>บัตรประชาชน</b> มายื่นที่เคาน์เตอร์คลินิกทันตกรรม
+        ก่อนเวลานัด ${esc(t.arriveBeforeMin)} นาที · หากไม่สะดวกมาตามนัด กรุณายกเลิกผ่านเมนู "ตรวจสอบ / ยกเลิกนัด" เพื่อเปิดคิวให้ผู้อื่น</div>
+    </div>`;
+  const qrText=(window.MOCK?'':new URL('admin.html',location.href).href.split('?')[0]+'?code=')+t.code;
+  try{new QRCode($('qr'),{text:qrText,width:340,height:340,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+  $('ticketImg').style.display='none'; $('saveHint').textContent='';
+  ['viewBook','viewCheck'].forEach(v=>$(v).classList.add('hide'));
+  $('viewTicket').classList.remove('hide');
+  // ปุ่มยกเลิก (เฉพาะเมื่อค้นหาด้วยเบอร์โทร)
+  const old=$('btnCancel'); if(old)old.remove();
+  if(opts.canCancel&&t.status==='จองแล้ว'){
+    const b=document.createElement('button');b.id='btnCancel';b.className='btn danger noprint';b.textContent='ยกเลิกนัดนี้';
+    b.onclick=cancelBooking; $('viewTicket').querySelector('.noprint').appendChild(b);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* วาดใบยืนยันลง canvas แล้วแปลงเป็นรูป PNG */
+async function saveImage(){
+  const t=lastTicket; if(!t)return;
+  try{await document.fonts.ready}catch(e){}
+  const W=720,H=682+(t.idnoMasked?10:9)*50+130,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px FC Minimal, sans-serif`;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#5b2a9e';x.fillRect(0,0,W,150);
+  x.fillStyle='#fff';x.textAlign='center';
+  x.font=F(700,40);x.fillText('ใบยืนยันการจองคิว',W/2,62);
+  x.font=F(500,28);x.fillText(t.clinicName,W/2,108);
+  let y=200;
+  x.fillStyle='#64748b';x.font=F(500,26);x.fillText('รหัสจอง',W/2,y);
+  x.fillStyle='#3b1a86';x.font=F(700,52);x.fillText(t.code,W/2,y+60);
+  const q=$('qr').querySelector('canvas')||$('qr').querySelector('img');
+  if(q){try{x.drawImage(q,W/2-150,y+90,300,300)}catch(e){}}
+  y+=430;
+  if(t.status==='ยกเลิก'){x.save();x.translate(W/2,y-230);x.rotate(-0.12);x.strokeStyle='#dc2626';x.lineWidth=6;x.strokeRect(-170,-50,340,90);x.fillStyle='#dc2626';x.font=F(700,56);x.fillText('ยกเลิกแล้ว',0,18);x.restore()}
+  x.strokeStyle='#cbd5e1';x.setLineDash([10,8]);x.beginPath();x.moveTo(40,y);x.lineTo(W-40,y);x.stroke();x.setLineDash([]);
+  const rows=[['วันที่นัด',t.dateThai,1],['ช่วงเวลา',t.sessionLabel+' '+t.sessionTime,1],['ลำดับคิว','คิวที่ '+t.queue+' จาก '+t.capacity,1],
+    ['ชื่อผู้รับบริการ',t.name],['เบอร์โทร',t.phoneMasked]];
+  if(t.idnoMasked)rows.push(['เลขบัตร/HN',t.idnoMasked]);
+  rows.push(['สิทธิการรักษา',t.right||'-'],['บริการ',t.service||'-'],['จองเมื่อ',t.createdAt],['สถานะ',t.status]);
+  y+=52;
+  rows.forEach(r=>{x.textAlign='left';x.fillStyle='#64748b';x.font=F(500,26);x.fillText(r[0],50,y);
+    x.textAlign='right';x.fillStyle=r[2]?'#3b1a86':'#0f172a';x.font=F(700,r[2]?30:27);x.fillText(fit(x,r[1],420),W-50,y);y+=50});
+  x.fillStyle='#f1f5f9';x.fillRect(40,y,W-80,100);x.fillStyle='#334155';x.textAlign='center';x.font=F(500,23);
+  x.fillText('กรุณาแสดงใบยืนยันนี้พร้อมบัตรประชาชนที่เคาน์เตอร์',W/2,y+40);
+  x.fillText('คลินิกทันตกรรม ก่อนเวลานัด '+t.arriveBeforeMin+' นาที',W/2,y+76);
+  const url=c.toDataURL('image/png');
+  const img=$('ticketImg');img.src=url;img.style.display='block';
+  $('saveHint').textContent='📱 บนมือถือ: กดค้างที่รูปด้านบน แล้วเลือก "บันทึกรูปภาพ" (หรือแคปหน้าจอได้เลย)';
+  try{const a=document.createElement('a');a.href=url;a.download='ใบยืนยันจองคิว-'+t.code+'.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  img.scrollIntoView({behavior:'smooth'});
+}
+function fit(x,s,max){s=String(s);if(x.measureText(s).width<=max)return s;while(s.length&&x.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'}
+
+async function checkBooking(ev){
+  ev.preventDefault();
+  const b=$('btnCheck'),err=$('checkErr');err.style.display='none';b.disabled=true;
+  try{checkPhone=$('cPhone').value;const t=await api('findMyBooking',$('cCode').value.trim(),checkPhone);showTicket(t,{canCancel:true})}
+  catch(e){err.textContent=msg(e);err.style.display='block'}finally{b.disabled=false}
+}
+async function cancelBooking(){
+  if(!(await ask('ยืนยันยกเลิกนัด '+lastTicket.dateThai+' '+lastTicket.sessionLabel+' ใช่หรือไม่?','ยกเลิกนัด',true)))return;
+  const b=$('btnCancel');b.disabled=true;b.textContent='กำลังยกเลิก…';
+  try{const t=await api('cancelMyBooking',lastTicket.code,checkPhone);showTicket(t);avail={};notify('ยกเลิกนัดเรียบร้อยแล้ว')}
+  catch(e){notify(msg(e));b.disabled=false;b.textContent='ยกเลิกนัดนี้'}
+}
+function showTab(t){
+  $('tabBook').classList.toggle('on',t==='book');$('tabCheck').classList.toggle('on',t==='check');
+  $('viewBook').classList.toggle('hide',t!=='book');$('viewCheck').classList.toggle('hide',t!=='check');$('viewTicket').classList.add('hide');
+}
+function resetAll(){
+  sel={date:null,session:null};$('form').reset();$('cardSession').classList.add('hide');$('cardForm').classList.add('hide');
+  $('dayHint').textContent='';showTab('book');avail={};if(CFG)loadMonth();window.scrollTo({top:0});
+}
+
+/* กล่องยืนยัน/แจ้งเตือนในหน้า (แทน confirm/alert ที่ถูกบล็อกใน Apps Script) */
+function ask(text,okLabel,danger){return new Promise(res=>{
+  const o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px';
+  o.innerHTML=`<div style="background:#fff;border-radius:14px;padding:20px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:inherit">
+    <div style="font-size:16px;line-height:1.5;margin-bottom:16px">${esc(text)}</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      ${okLabel===null?'':'<button data-v="0" style="font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">ไม่ใช่</button>'}
+      <button data-v="1" style="font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;color:#fff;cursor:pointer;background:${danger?'#dc2626':'#5b2a9e'}">${esc(okLabel||'ตกลง')}</button>
+    </div></div>`;
+  o.addEventListener('click',e=>{const v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v!==null){o.remove();res(v==='1')}});
+  document.body.appendChild(o);
+})}
+function notify(text){return ask(text,null)}
+
+init();
+</script>
+</body>
+</html>
