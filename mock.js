@@ -36,7 +36,7 @@
   }
 
   window.MOCK={
-    getPublicConfig:()=>delay({clinicName:'คลินิกทันตกรรม โรงพยาบาลแม่พริก',sessions:SESS,rights:RIGHTS,services:['ตรวจสุขภาพช่องปาก','ขูดหินปูน','อุดฟัน','ถอนฟัน','ปวดฟัน / ฟันผุ','อื่น ๆ'],
+    getPublicConfig:()=>delay({clinicName:'คลินิกทันตกรรม โรงพยาบาลแม่พริก',sessions:SESS,rights:RIGHTS,services:['ตรวจสุขภาพช่องปาก','ขูดหินปูน','อุดฟัน','ถอนฟัน','ฟันปลอม','อื่น ๆ'],
       arriveBeforeMin:15,webAppUrl:location.origin+location.pathname.replace(/[^/]*$/,'admin.html'),minDate:MIN,maxDate:MAX,today}),
     getAvailability:(a,b)=>{const rows=load(),out=[];each(a,b,s=>{const i=day(s),left={};
       Object.keys(SESS).forEach(k=>{const u=rows.filter(r=>r.date===s&&r.session===k&&r.status!=='ยกเลิก').length;left[k]=i.open?Math.max(0,SESS[k].capacity-u):0});

@@ -157,8 +157,6 @@
         <input id="name" name="name" required maxlength="80" placeholder="เช่น นายสมชาย ใจดี">
         <label for="phone">เบอร์โทรศัพท์</label>
         <input id="phone" name="phone" required inputmode="tel" maxlength="12" placeholder="08xxxxxxxx">
-        <label for="idno">เลขบัตรประชาชน หรือ HN <span>(ถ้ามี)</span></label>
-        <input id="idno" name="idno" inputmode="numeric" maxlength="20" placeholder="ช่วยให้เจ้าหน้าที่ค้นประวัติได้เร็วขึ้น">
         <label id="rightLbl">สิทธิการรักษา</label>
         <div class="rights" id="rights" role="radiogroup" aria-labelledby="rightLbl"></div>
         <label id="serviceLbl">บริการที่ต้องการ</label>
@@ -319,7 +317,7 @@ async function submitBooking(ev){
   b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังจองคิว…';
   try{
     const t=await api('createBooking',{date:sel.date,session:sel.session,name:$('name').value,phone:$('phone').value,
-      idno:$('idno').value,right:(document.querySelector('input[name=right]:checked')||{}).value||'',service:(document.querySelector('input[name=service]:checked')||{}).value||'',note:$('note').value,consent:$('consent').checked});
+      right:(document.querySelector('input[name=right]:checked')||{}).value||'',service:(document.querySelector('input[name=service]:checked')||{}).value||'',note:$('note').value,consent:$('consent').checked});
     showTicket(t);
   }catch(e){
     err.textContent=msg(e); err.style.display='block';
@@ -346,7 +344,6 @@ function showTicket(t,opts={}){
         <div><span>ลำดับคิว</span><span class="big">คิวที่ ${esc(t.queue)} จาก ${esc(t.capacity)}</span></div>
         <div><span>ชื่อผู้รับบริการ</span><span>${esc(t.name)}</span></div>
         <div><span>เบอร์โทร</span><span>${esc(t.phoneMasked)}</span></div>
-        ${t.idnoMasked?`<div><span>เลขบัตร/HN</span><span>${esc(t.idnoMasked)}</span></div>`:''}
         <div><span>สิทธิการรักษา</span><span>${esc(t.right||'-')}</span></div>
         <div><span>บริการ</span><span>${esc(t.service||'-')}</span></div>
         <div><span>จองเมื่อ</span><span>${esc(t.createdAt)}</span></div>
@@ -372,7 +369,7 @@ function showTicket(t,opts={}){
 async function saveImage(){
   const t=lastTicket; if(!t)return;
   try{await document.fonts.ready}catch(e){}
-  const W=720,H=682+(t.idnoMasked?10:9)*50+130,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const W=720,H=682+9*50+130,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const F=(w,s)=>`${w} ${s}px FC Minimal, sans-serif`;
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#5b2a9e';x.fillRect(0,0,W,150);
@@ -389,7 +386,6 @@ async function saveImage(){
   x.strokeStyle='#cbd5e1';x.setLineDash([10,8]);x.beginPath();x.moveTo(40,y);x.lineTo(W-40,y);x.stroke();x.setLineDash([]);
   const rows=[['วันที่นัด',t.dateThai,1],['ช่วงเวลา',t.sessionLabel+' '+t.sessionTime,1],['ลำดับคิว','คิวที่ '+t.queue+' จาก '+t.capacity,1],
     ['ชื่อผู้รับบริการ',t.name],['เบอร์โทร',t.phoneMasked]];
-  if(t.idnoMasked)rows.push(['เลขบัตร/HN',t.idnoMasked]);
   rows.push(['สิทธิการรักษา',t.right||'-'],['บริการ',t.service||'-'],['จองเมื่อ',t.createdAt],['สถานะ',t.status]);
   y+=52;
   rows.forEach(r=>{x.textAlign='left';x.fillStyle='#64748b';x.font=F(500,26);x.fillText(r[0],50,y);
